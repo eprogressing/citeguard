@@ -137,7 +137,7 @@ describe("scripts/switch_env.mjs", () => {
     const deskHtmlPath = path.join(tmp, "citeguard-desk/index.html");
     let deskHtml = readFileSync(deskHtmlPath, "utf8");
     deskHtml = deskHtml.replace(
-      `<a id="venueledger-link" href="http://localhost:8081/">VenueLedger</a>`,
+      /<a\s+id="venueledger-link"\s+href="[^"]+">VenueLedger<\/a>/,
       `<a class="peer" href='http://localhost:8081/' id='venueledger-link'>VenueLedger</a>`,
     );
     writeFileSync(deskHtmlPath, deskHtml, "utf8");
