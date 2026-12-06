@@ -1,0 +1,86 @@
+{
+  "brand": "CiteGuard Desk Assistant",
+  "networks": [
+    {
+      "name": "citeguard_desk",
+      "front_man": "citeguard_assistant",
+      "hocon": "./citeguard_desk.network.json",
+      "description": "Audit scholarly DOIs and BibTeX lists for direct retractions, 2nd-hop citation contamination and Open Access links, ask VenueLedger about journal transparency, and seal or verify SHA-256 / ECDSA citation integrity receipts.",
+      "tags": [
+        "agentified-website",
+        "open-science",
+        "citation-integrity"
+      ],
+      "sample_queries": [
+        "Audit DOI 10.1016/j.socscimed.2019.112552 and tell me whether it has any 2nd-hop retracted references.",
+        "Add DOI 10.1016/S0140-6736(97)11096-0 and DOI 10.1038/nature14539 to my audit desk.",
+        "Seal a SHA-256 integrity receipt for my current audit list labeled Camera-Ready Bibliography.",
+        "Ask VenueLedger about the Open Access status, DOAJ listing and APC fee for ISSN 1932-6203.",
+        "Can you run a full peer review of my unpublished paper or grant me copyright permission to reuse a figure?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "citeguard_desk",
+    "front_man": "citeguard_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14532d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "citeguard_desk",
+        "front_man": "citeguard_assistant",
+        "aliases": [
+          "citeguard_desk",
+          "citeguard_assistant"
+        ],
+        "url": "citeguard_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "audit_doi",
+      "audit_bibtex_batch",
+      "add_paper_to_audit",
+      "remove_paper_from_audit",
+      "seal_integrity_receipt",
+      "verify_integrity_receipt"
+    ]
+  }
+}

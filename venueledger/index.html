@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VenueLedger — Open Agentic Scholarly Journal &amp; DOAJ Transparency Peer</title>
+  <meta name="description" content="Verify scholarly journal Open Access status, DOAJ membership, Article Processing Charges (APC), and 2-year citation metrics directly in your browser.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/venue-app.js"></script>
+  <script type="module" src="site.js"></script>
+  <script type="module" src="venueledger-badge.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">VL</span>
+        <div>
+          <div class="brand-title">VenueLedger</div>
+          <div class="brand-sub">Open Agentic Scholarly Venue Transparency Peer · MVP Profile 0.3</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#lookup">Venue Lookup</a>
+        <a href="#chart-panel">APC Chart</a>
+        <a href="#vault-panel">Privacy Vault</a>
+        <a href="#dossier-panel">SHA-256 Dossier</a>
+        <a href="#badge-panel">Embed Badge</a>
+        <a href="#assistant" class="nav-cta">AI Assistant</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">ZERO-KEY WORKBENCH · CALLABLE BY ANY OPEN AGENTIC WEBSITE</div>
+        <h1>Inspect journal <em>Open Access, DOAJ listing, and APC fees</em> before you submit.</h1>
+        <p class="lead">
+          Look up any scholarly journal by ISSN or name using live public <strong>OpenAlex Sources</strong> data
+          (with <strong>Crossref</strong> partial fallback). Deterministic code separates verified <strong>$0 Diamond OA</strong>
+          from unreported fees, surfaces published Article Processing Charges (APC USD), and seals verifiable
+          <strong>SHA-256 / ECDSA P-256 Dossiers</strong>.
+        </p>
+        <div class="hero-badges">
+          <span class="pill pill-ok">No API Key Needed for Workbench</span>
+          <span class="pill pill-info">Cross-Origin Peer: CiteGuard Desk</span>
+          <span class="pill pill-neutral">3 Public Bridge Read Actions</span>
+        </div>
+      </div>
+
+      <aside class="privacy-card" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Privacy &amp; Data Boundary</h2>
+        <ul class="boundary-list">
+          <li><strong>Leaves browser (public registries):</strong> Only journal ISSN or title queries to OpenAlex Sources &amp; Crossref <code>/journals</code>.</li>
+          <li><strong>Leaves browser (partner peer):</strong> Only DOI or paper title requests to <a id="citeguard-link" href="http://127.0.0.1:8080/">CiteGuard Desk</a> after your explicit Consent Card approval.</li>
+          <li><strong>Never leaves browser:</strong> Your Grant APC Budget Cap (<code>#grant-cap-usd</code>) and Private Evaluation Notes (<code>#private-notes</code>) stay strictly local in this origin.</li>
+        </ul>
+        <p class="boundary-note" id="venue-policy-note">
+          VenueLedger verifies public journal metadata (OA status, DOAJ membership, APC USD, publisher, h-index and 2-year mean citedness) from OpenAlex Sources with Crossref fallback. It does not accept manuscript submissions, negotiate APC waivers, or certify editorial peer-review quality.
+        </p>
+      </aside>
+    </section>
+
+    <section id="lookup" class="panel-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Verify a Scholarly Journal or Venue</h2>
+          <span class="tag" id="venue-version-tag">Watchlist v0</span>
+        </div>
+
+        <div class="sample-row" aria-label="Preset live scholarly journals">
+          <span class="sample-label">Try live journals:</span>
+          <button type="button" class="btn-chip" id="sample-plos">PLOS ONE (1932-6203)</button>
+          <button type="button" class="btn-chip" id="sample-lancet">The Lancet (0099-5355)</button>
+          <button type="button" class="btn-chip" id="sample-nature">Nature (0028-0836)</button>
+          <button type="button" class="btn-chip" id="sample-natcomm">Nature Comms (2041-1723)</button>
+        </div>
+
+        <form id="venue-form" class="input-row" novalidate>
+          <label for="venue-input" class="sr-only">Journal ISSN or name</label>
+          <input id="venue-input" name="query" type="text" placeholder="Enter ISSN (e.g. 1932-6203) or journal name (e.g. PLOS ONE)" maxlength="180" required>
+          <button type="submit" class="btn-primary" id="lookup-venue-btn">Check &amp; Add</button>
+          <button type="button" class="btn-ghost" id="clear-watchlist-btn">Clear Watchlist</button>
+        </form>
+
+        <p id="venue-status" class="status-line" role="status">Ready. Click any sample journal or enter an ISSN / journal name.</p>
+        <p id="venue-error" class="error-line" role="alert"></p>
+        <div id="venue-candidates" class="candidate-picker" hidden aria-live="polite"></div>
+
+        <div class="kpi-strip" id="venue-kpi-strip" aria-label="Watchlist summary">
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-checked">0</div>
+            <div class="kpi-lbl">Checked Venues</div>
+          </div>
+          <div class="kpi kpi-info">
+            <div class="kpi-val" id="kpi-doaj">0</div>
+            <div class="kpi-lbl">DOAJ Verified</div>
+          </div>
+          <div class="kpi kpi-ok">
+            <div class="kpi-val" id="kpi-diamond">0</div>
+            <div class="kpi-lbl">Diamond $0 OA</div>
+          </div>
+          <div class="kpi kpi-warn">
+            <div class="kpi-val" id="kpi-apc">n/a</div>
+            <div class="kpi-lbl">Median APC (USD)</div>
+            <div class="kpi-sub" id="kpi-apc-sub">Avg: n/a</div>
+          </div>
+        </div>
+
+        <div id="venue-list" class="venue-list" aria-live="polite">
+          <div class="empty-state">No venues checked yet. Look up a journal above to compare OA, DOAJ, and APC transparency.</div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <section id="chart-panel" class="card">
+          <div class="card-head">
+            <h2>2. APC &amp; Transparency Comparison</h2>
+            <span class="tag">Live SVG</span>
+          </div>
+          <p class="muted">Compares published Article Processing Charges (USD) against DOAJ verification and your optional local grant budget cap.</p>
+          <div id="chart-container" class="chart-container" aria-label="APC and transparency comparison chart">
+            <div class="empty-state">Add one or more journals to compare APC USD fees and transparency grades.</div>
+          </div>
+          <p id="chart-inspect-note" class="status-line" aria-live="polite">Click or focus any bar to inspect APC &amp; DOAJ signals.</p>
+        </section>
+
+        <section id="vault-panel" class="card">
+          <div class="card-head">
+            <h2>3. Browser-Local Grant Budget &amp; Privacy Vault</h2>
+            <span class="tag tag-lock">Local Only</span>
+          </div>
+          <p class="muted">Keep your grant APC ceiling and private editorial notes strictly in this browser tab. Protected by Active Egress Guard before any external call or partner request.</p>
+          <div class="vault-fields">
+            <label for="grant-cap-usd">Max Grant APC Cap (USD, local only)</label>
+            <input id="grant-cap-usd" type="number" min="0" step="50" placeholder="e.g. 2500">
+            <label for="private-notes">Private Evaluation Notes (browser-local only, never sent externally)</label>
+            <textarea id="private-notes" rows="2" maxlength="500" placeholder="Confidential lab budget or submission notes kept strictly in this browser…"></textarea>
+            <div class="form-actions">
+              <button type="button" class="btn-ghost" id="clear-vault-btn">Clear Local Vault</button>
+            </div>
+          </div>
+          <p id="vault-boundary-status" class="status-line">Vault empty · Protected by Active Egress Guard.</p>
+          <div class="egress-header">
+            <strong>Active Egress Audit Log</strong>
+            <span class="tag" id="egress-counts">0 allowed · 0 blocked</span>
+          </div>
+          <div id="egress-log-list" class="egress-log-list" aria-live="polite">
+            <div class="empty-state">No outbound checks recorded yet.</div>
+          </div>
+        </section>
+
+        <section id="dossier-panel" class="card">
+          <div class="card-head">
+            <h2>4. Seal, Export &amp; Verify Dossier</h2>
+            <span class="tag">Irreversible · SHA-256</span>
+          </div>
+          <p class="muted">Lock a canonical SHA-256 hash-chained (and optional ECDSA P-256 signed) snapshot of your shortlisted target journals for lab funding or submission approval.</p>
+          <form id="dossier-form" class="dossier-form" novalidate>
+            <label for="dossier-label">Shortlist Label</label>
+            <input id="dossier-label" type="text" maxlength="120" value="Target Journal Shortlist">
+            <label class="checkbox-inline" for="dossier-ecdsa-toggle">
+              <input id="dossier-ecdsa-toggle" type="checkbox" checked>
+              <span>Sign with browser ECDSA P-256 key (plus SHA-256 hash chain)</span>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="seal-dossier-btn">Seal Venue Dossier</button>
+              <button type="button" class="btn-ghost" id="export-chain-btn" disabled>Export Full Chain JSON</button>
+            </div>
+          </form>
+          <p id="dossier-error" class="error-line" role="alert"></p>
+          <div id="dossier-list" class="dossier-list">
+            <div class="empty-state">No dossiers sealed yet.</div>
+          </div>
+
+          <div id="dossier-verify-box" class="verify-box">
+            <h3>Verify / Tamper-Test Dossier</h3>
+            <label for="dossier-file-input">Load Dossier JSON File</label>
+            <input id="dossier-file-input" type="file" accept=".json,application/json">
+            <label for="dossier-verify-input">Dossier or Chain JSON</label>
+            <textarea id="dossier-verify-input" rows="4" placeholder="Paste exported VenueLedger dossier JSON or array chain […]"></textarea>
+            <div class="form-actions">
+              <button type="button" class="btn-primary" id="verify-dossier-btn">Verify Dossier</button>
+              <button type="button" class="btn-ghost" id="tamper-test-btn">Simulate 1-Byte Tamper</button>
+              <button type="button" class="btn-ghost" id="load-chain-verify-btn">Load Latest Chain</button>
+            </div>
+            <div id="dossier-verify-result" class="verify-result" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="badge-panel" class="card badge-showcase">
+      <div class="card-head">
+        <h2>Community Open-Source Add-on: <code>&lt;venueledger-badge&gt;</code> Web Component</h2>
+        <span class="tag">1-Line Embed · Zero Dependencies</span>
+      </div>
+      <p class="muted">
+        Drop this standalone Web Component into any scholarly portal, lab site, or library guide to display live Open Access, DOAJ listing, and APC transparency badges directly in visitors' browsers.
+      </p>
+      <div class="badge-demo-row">
+        <venueledger-badge issn="1932-6203"></venueledger-badge>
+        <venueledger-badge issn="2041-1723" mode="detailed"></venueledger-badge>
+        <venueledger-badge issn="0028-0836" theme="dark"></venueledger-badge>
+      </div>
+      <pre class="code-snippet" id="venue-badge-snippet"><code>&lt;script type="module" src="http://localhost:8081/venueledger-badge.js"&gt;&lt;/script&gt;
+&lt;venueledger-badge issn="1932-6203" mode="detailed"&gt;&lt;/venueledger-badge&gt;</code></pre>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask VenueLedger Assistant</h2>
+      <p>
+        Chat with our 3-agent browser-native Neuro SAN network (<code>venueledger_assistant</code>, <code>oa_compliance_analyst</code>, and <code>dossier_verifier</code>)
+        to verify journals by ISSN or name, separate $0 Diamond OA from unreported APCs, seal &amp; verify SHA-256 dossiers,
+        or ask our linked peer <strong>CiteGuard Desk</strong> whether a specific paper DOI has been retracted (after your Consent Card approval).
+      </p>
+      <p class="assistant-note">
+        Your messages and this page's venue data go only to the LLM provider you pick below. Grant caps and private notes never leave this origin. You confirm sealing any dossier before it happens.
+      </p>
+
+      <div id="zero-key-walkthrough" class="walkthrough-box">
+        <div class="walkthrough-head">
+          <div>
+            <strong>Zero-Key Multi-Agent &amp; Cross-Site Walkthrough</strong>
+            <p class="muted">Preview the 3-agent Neuro SAN, Consent Card, and CiteGuard Desk handoff flow without an API key.</p>
+          </div>
+          <span class="tag tag-warn">RECORDED WALKTHROUGH · NOT LIVE LLM INFERENCE</span>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-primary" id="replay-walkthrough-btn">Replay Multi-Agent &amp; Consent Walkthrough</button>
+          <button type="button" class="btn-ghost" id="step-walkthrough-btn">Next Step</button>
+          <button type="button" class="btn-ghost" id="reset-walkthrough-btn">Reset</button>
+        </div>
+        <ol id="walkthrough-transcript" class="walkthrough-transcript" aria-live="polite"></ol>
+      </div>
+
+      <details class="byok-guide" id="byok-setup-guide">
+        <summary>Optional Live AI Setup (BYOK): Otari / OpenRouter / Local Ollama (gemma4:e4b, no GPU required)</summary>
+        <div class="byok-body">
+          <p><strong>Option 1 — 1-Click Cloud BYOK:</strong> Open <strong>⚙ AI model settings</strong> below and click <em>Connect with Otari</em> or <em>Connect with OpenRouter</em> to authorize a scoped key with zero copy-paste.</p>
+          <p><strong>Option 2 — Free Local Ollama on Ordinary Laptop:</strong> Run <code>OLLAMA_ORIGINS="*" ollama serve &amp;&amp; ollama pull gemma4:e4b</code>, then click below to prefill local endpoint settings:</p>
+          <button type="button" class="btn-ghost" id="prefill-ollama-btn">Prefill Ollama gemma4:e4b in Settings</button>
+        </div>
+      </details>
+
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the lookup above directly.</p>
+      <div id="assistant-sample-queries" class="sample-row" aria-label="Sample assistant prompts"></div>
+
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>VenueLedger · Open Agentic Web Peer Node (Apache-2.0)</span>
+      <span>Data sources: OpenAlex Sources &amp; Crossref API · Linked peer: CiteGuard Desk</span>
+    </div>
+  </footer>
+</body>
+</html>

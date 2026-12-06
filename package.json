@@ -1,0 +1,24 @@
+{
+  "name": "citeguard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CiteGuard Desk & VenueLedger — Dual-Site Open Agentic Web Citation & Journal Integrity Network",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "npm run test:badge && npm run test:desk && npm run test:venue && npm run test:scripts",
+    "test:badge": "node --test \"packages/citeguard-badge/tests/*.test.mjs\"",
+    "test:desk": "node --test \"citeguard-desk/tests/*.test.mjs\"",
+    "test:venue": "node --test \"venueledger/tests/*.test.mjs\"",
+    "test:scripts": "node --test \"scripts/tests/*.test.mjs\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",
+    "test:all": "npm test && npm run test:e2e",
+    "check": "node scripts/switch_env.mjs local --check",
+    "switch:local": "node scripts/switch_env.mjs local",
+    "switch:prod": "node scripts/switch_env.mjs production",
+    "verify:partners": "node ../ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs http://localhost:8081/venueledger_desk --origin http://127.0.0.1:8080 && node ../ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8080/citeguard_desk --origin http://localhost:8081"
+  }
+}

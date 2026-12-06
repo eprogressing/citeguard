@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CiteGuard Desk — Open Agentic Citation Integrity &amp; 2nd-Hop Retraction Auditor</title>
+  <meta name="description" content="Audit scholarly DOIs and BibTeX bibliographies for direct retractions, 2nd-hop citation contamination, and open-access availability directly in your browser.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk-app.js"></script>
+  <script type="module" src="site.js"></script>
+  <script type="module" src="citeguard-badge.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CG</span>
+        <div>
+          <div class="brand-title">CiteGuard Desk</div>
+          <div class="brand-sub">Open Agentic Web · MVP Profile 0.3</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#workbench">Audit Workbench</a>
+        <a href="#graph-panel">Contamination Graph</a>
+        <a href="#receipts-panel">Integrity Receipts</a>
+        <a href="#badge-panel">Embed Badge</a>
+        <a href="#assistant" class="nav-cta">AI Assistant</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">ZERO-KEY WORKBENCH · BROWSER-NATIVE MULTI-AGENT NETWORK</div>
+        <h1>Catch retracted papers and <em>2nd-hop citation contamination</em> before you submit.</h1>
+        <p class="lead">
+          Paste any DOI, paper title, or BibTeX bibliography. Deterministic browser code queries live
+          <strong>OpenAlex</strong> and <strong>Crossref</strong> registries to flag direct retractions,
+          trace whether cited works rely on retracted sources, actively block PII or private-note egress,
+          and seal a hash-chained <strong>SHA-256 / ECDSA P-256 Citation Integrity Receipt</strong>.
+        </p>
+        <div class="hero-badges">
+          <span class="pill pill-ok">No API Key Needed for Workbench</span>
+          <span class="pill pill-info">Cross-Origin Peer: VenueLedger</span>
+          <span class="pill pill-neutral">4 Public Bridge Read Actions</span>
+        </div>
+      </div>
+
+      <aside class="privacy-card" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Privacy &amp; Data Boundary</h2>
+        <ul class="boundary-list">
+          <li><strong>Leaves browser (public registries):</strong> Only sanitized DOI / title queries to OpenAlex &amp; Crossref.</li>
+          <li><strong>Leaves browser (partner peer):</strong> Only journal ISSN or title to <a id="venueledger-link" href="http://localhost:8081/">VenueLedger</a> after your explicit Consent Card approval.</li>
+          <li><strong>Never leaves browser:</strong> Your unpublished manuscript title &amp; private reviewer notes below stay local (enforced by active egress guard &amp; empty <code>sly_data</code> forwarding policy).</li>
+        </ul>
+        <p class="boundary-note" id="desk-policy-note">
+          CiteGuard Desk verifies retraction status, 2nd-hop retracted references, and Open Access links from OpenAlex and Crossref. It does not perform peer review, legal copyright advice, or paid manuscript submission.
+        </p>
+      </aside>
+    </section>
+
+    <section id="workbench" class="panel-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Audit a DOI, Title, or BibTeX List</h2>
+          <span class="tag" id="audit-version-tag">List v0</span>
+        </div>
+
+        <div class="sample-row" aria-label="Preset real-world scholarly test cases">
+          <span class="sample-label">Try live examples:</span>
+          <button type="button" class="btn-chip" id="sample-retracted">Retracted (Lancet 1998)</button>
+          <button type="button" class="btn-chip" id="sample-2ndhop">2nd-Hop Risk (2019)</button>
+          <button type="button" class="btn-chip" id="sample-clean">Clean (Nature 2015)</button>
+          <button type="button" class="btn-chip btn-chip-accent" id="sample-bibtex">Load Mixed BibTeX (3 papers)</button>
+        </div>
+
+        <form id="doi-form" class="input-row" novalidate>
+          <label for="doi-input" class="sr-only">DOI or paper title</label>
+          <input id="doi-input" name="query" type="text" placeholder="Enter DOI (e.g. 10.1016/j.socscimed.2019.112552) or paper title" maxlength="240" required>
+          <button type="submit" class="btn-primary" id="audit-doi-btn">Audit &amp; Add</button>
+        </form>
+
+        <details class="bibtex-drawer" id="bibtex-drawer">
+          <summary>Batch audit a BibTeX bibliography (.bib)</summary>
+          <form id="bibtex-form" class="bibtex-form" novalidate>
+            <label for="bibtex-input">Paste BibTeX entries (up to 8 entries per live scan):</label>
+            <textarea id="bibtex-input" name="bibtex" rows="6" placeholder="@article{...}"></textarea>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="audit-bibtex-btn">Scan BibTeX Batch</button>
+              <button type="button" class="btn-ghost" id="clear-audit-btn">Clear Audit List</button>
+            </div>
+          </form>
+        </details>
+
+        <div id="egress-guard-banner" class="egress-banner" role="alert" hidden>
+          <strong id="egress-guard-title">Egress Privacy Guard blocked outbound request</strong>
+          <p id="egress-guard-detail"></p>
+        </div>
+
+        <p id="workbench-status" class="status-line" role="status">Ready. Click any live example or enter a DOI to query OpenAlex &amp; Crossref.</p>
+        <p id="workbench-error" class="error-line" role="alert"></p>
+
+        <div class="kpi-strip" aria-label="Audit summary">
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-total">0</div>
+            <div class="kpi-lbl">Audited Papers</div>
+          </div>
+          <div class="kpi kpi-critical">
+            <div class="kpi-val" id="kpi-retracted">0</div>
+            <div class="kpi-lbl">Direct Retracted</div>
+          </div>
+          <div class="kpi kpi-warn">
+            <div class="kpi-val" id="kpi-contaminated">0</div>
+            <div class="kpi-lbl">2nd-Hop Risk</div>
+          </div>
+          <div class="kpi kpi-ok">
+            <div class="kpi-val" id="kpi-clean">0</div>
+            <div class="kpi-lbl">Verified Clean</div>
+          </div>
+        </div>
+
+        <div class="workbench-export-row">
+          <button type="button" class="btn-ghost btn-xs" id="export-clean-bibtex-btn" disabled>Export Clean BibTeX</button>
+          <button type="button" class="btn-ghost btn-xs" id="export-markdown-btn" disabled>Export Markdown Report</button>
+        </div>
+
+        <div id="audit-list" class="audit-list" aria-live="polite">
+          <div class="empty-state">No papers audited yet. Load a live example above or paste a DOI.</div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <section id="graph-panel" class="card">
+          <div class="card-head">
+            <h2>2. 2nd-Hop Provenance Graph</h2>
+            <span class="tag">Interactive SVG</span>
+          </div>
+          <p class="muted">Visualizes your audited bibliography (left) and retracted upstream references or Crossref updates (right). Click or press Enter on any node to inspect details.</p>
+          <div id="graph-legend" class="graph-legend" aria-label="Provenance graph legend">
+            <span class="legend-item"><span class="legend-swatch swatch-clean"></span>Clean</span>
+            <span class="legend-item"><span class="legend-swatch swatch-retracted"></span>Retracted</span>
+            <span class="legend-item"><span class="legend-swatch swatch-risk"></span>2nd-Hop Risk</span>
+            <span class="legend-item"><span class="legend-swatch swatch-warn"></span>Incomplete / Caution</span>
+            <span class="legend-item"><span class="legend-swatch swatch-crossref"></span>Crossref Notice</span>
+          </div>
+          <div id="graph-container" class="graph-container" aria-label="Citation provenance graph">
+            <div class="empty-state">Audit one or more papers to render the citation contamination graph.</div>
+          </div>
+          <div id="graph-node-detail" class="graph-node-detail" aria-live="polite" hidden></div>
+        </section>
+
+        <section id="vault-panel" class="card">
+          <div class="card-head">
+            <h2>3. Browser-Local Manuscript Vault &amp; Egress Guard</h2>
+            <span class="tag tag-lock">Local Only</span>
+          </div>
+          <p class="muted">Store your unpublished manuscript label and private notes locally. Outbound queries, receipts, and partner requests are actively scanned to prevent PII or private-note leaks.</p>
+          <div class="vault-fields">
+            <label for="manuscript-label">Manuscript / Submission Label (included on signed receipt)</label>
+            <input id="manuscript-label" type="text" maxlength="120" value="Draft Bibliography Audit" placeholder="e.g. NeurIPS 2027 Camera-Ready Refs">
+            <label for="private-notes">Private Reviewer Notes (browser-local only, actively guarded)</label>
+            <textarea id="private-notes" rows="2" maxlength="400" placeholder="Optional private notes kept strictly in this tab…"></textarea>
+          </div>
+          <div class="egress-log-header">
+            <div>
+              <h3>Live Egress Audit Log</h3>
+              <div id="egress-summary" class="egress-summary">0 cross-origin · 0 local · 0 blocked</div>
+            </div>
+            <div class="egress-actions">
+              <button type="button" class="btn-ghost btn-xs" id="test-egress-guard-btn">Test Guard</button>
+              <button type="button" class="btn-ghost btn-xs" id="clear-egress-btn">Clear</button>
+            </div>
+          </div>
+          <div id="egress-log-list" class="egress-log-list" aria-live="polite">
+            <div class="empty-state">No outbound requests recorded yet. Private notes remain local-only.</div>
+          </div>
+        </section>
+
+        <section id="receipts-panel" class="card">
+          <div class="card-head">
+            <h2>4. Cryptographic Integrity Receipts</h2>
+            <span class="tag">Irreversible</span>
+          </div>
+          <p class="muted">Seals a canonical sorted-key SHA-256 hash-chained receipt (with optional browser Web Crypto ECDSA P-256 signature) and verifies 1-byte tamper detection.</p>
+          <form id="seal-form" class="seal-form" novalidate>
+            <label class="checkbox-inline" for="sign-ecdsa-toggle">
+              <input id="sign-ecdsa-toggle" type="checkbox" checked>
+              Sign with browser ECDSA P-256 key + SHA-256 hash chain
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="seal-receipt-btn">Seal Verifiable Receipt</button>
+              <button type="button" class="btn-ghost btn-xs" id="export-receipt-chain-btn" disabled>Export Chain JSON</button>
+            </div>
+          </form>
+          <p id="seal-error" class="error-line" role="alert"></p>
+          <p id="receipt-chain-status" class="status-line">No receipts sealed yet.</p>
+          <div id="receipt-list" class="receipt-list">
+            <div class="empty-state">No receipts sealed yet.</div>
+          </div>
+          <div id="receipt-verifier-box" class="verifier-box">
+            <label for="verify-receipt-input">Verify or Tamper-Test Receipt / Chain JSON</label>
+            <textarea id="verify-receipt-input" rows="4" placeholder="Paste exported CiteGuard receipt JSON (or click Load / Simulate 1-Byte Tamper on a receipt above)…"></textarea>
+            <div class="form-actions">
+              <button type="button" class="btn-primary btn-xs" id="verify-receipt-btn">Verify Integrity</button>
+              <button type="button" class="btn-ghost btn-xs" id="tamper-test-btn" disabled>Simulate 1-Byte Tamper</button>
+            </div>
+            <div id="verify-receipt-result" class="verify-result" role="status">Paste a receipt JSON bundle above to verify canonical SHA-256, hash-chain links, and ECDSA P-256 signature.</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="badge-panel" class="card badge-showcase">
+      <div class="card-head">
+        <h2>Community Open-Source Add-on: <code>&lt;citeguard-badge&gt;</code> Web Component</h2>
+        <div class="badge-head-actions">
+          <button type="button" class="btn-ghost btn-xs" id="badge-theme-toggle">Toggle Dark Theme</button>
+          <span class="tag">1-Line Embed · Zero Dependencies</span>
+        </div>
+      </div>
+      <p class="muted">
+        Drop this standalone Web Component into any academic blog, university lab site, or documentation page to display live retraction and Open Access verification badges directly in visitors' browsers.
+      </p>
+      <div class="badge-demo-row">
+        <citeguard-badge id="badge-demo-retracted" doi="10.1016/S0140-6736(97)11096-0" mailto="citeguard@worldwideagenticweb.org"></citeguard-badge>
+        <citeguard-badge id="badge-demo-2ndhop" doi="10.1016/j.socscimed.2019.112552" mailto="citeguard@worldwideagenticweb.org"></citeguard-badge>
+        <citeguard-badge id="badge-demo-clean" doi="10.1038/nature14539" mailto="citeguard@worldwideagenticweb.org"></citeguard-badge>
+        <citeguard-badge id="badge-demo-detailed" doi="10.1038/nature14539" mode="detailed" mailto="citeguard@worldwideagenticweb.org"></citeguard-badge>
+      </div>
+      <pre class="code-snippet" id="badge-snippet"><code>&lt;script type="module" src="http://127.0.0.1:8080/citeguard-badge.js"&gt;&lt;/script&gt;
+&lt;citeguard-badge doi="10.1016/S0140-6736(97)11096-0" mode="detailed" mailto="citeguard@worldwideagenticweb.org"&gt;&lt;/citeguard-badge&gt;</code></pre>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <div class="card-head">
+        <h2 id="assistant-heading">Ask CiteGuard Desk Assistant</h2>
+        <button type="button" class="btn-ghost btn-xs" id="walkthrough-toggle-btn" aria-expanded="false" aria-controls="walkthrough-drawer">▶ Zero-Key Recorded Walkthrough (No API Key)</button>
+      </div>
+      <p>
+        Chat with our 3-agent browser-native Neuro SAN network (<code>citeguard_assistant</code>, <code>retraction_auditor</code>, and <code>privacy_receipt_specialist</code>)
+        to audit DOIs or BibTeX lists, ask our linked peer <strong>VenueLedger</strong> about journal Open Access &amp; DOAJ transparency (after your Consent Card approval),
+        or seal and tamper-verify SHA-256 / ECDSA P-256 integrity receipts.
+      </p>
+      <p class="assistant-note">
+        Your messages and public desk state go only to the LLM provider you choose in the settings below.
+        Private manuscript notes are never passed to agents or peer sites (enforced by <code>sly_data</code> isolation and active egress scanning).
+      </p>
+
+      <div id="walkthrough-drawer" class="walkthrough-drawer" hidden>
+        <div class="walkthrough-head">
+          <span id="walkthrough-badge" class="walkthrough-badge">RECORDED REPLAY · NO LIVE LLM</span>
+          <span id="walkthrough-step-label" class="walkthrough-step-label">Step 1 of 5</span>
+        </div>
+        <p id="walkthrough-disclaimer" class="muted">
+          Recorded simulation of a multi-agent session (no API key or live LLM inference is used). The workbench above runs live OpenAlex &amp; Crossref queries with zero keys.
+        </p>
+        <div id="walkthrough-stage" class="walkthrough-stage" aria-live="polite"></div>
+        <div class="walkthrough-controls">
+          <button type="button" class="btn-ghost btn-xs" id="walkthrough-prev-btn">Previous</button>
+          <button type="button" class="btn-primary btn-xs" id="walkthrough-play-btn">Auto-Play</button>
+          <button type="button" class="btn-ghost btn-xs" id="walkthrough-next-btn">Next Step</button>
+          <button type="button" class="btn-ghost btn-xs" id="walkthrough-reset-btn">Reset</button>
+        </div>
+      </div>
+
+      <details id="byok-setup-guide" class="byok-guide">
+        <summary>Optional: Connect your own API key (Otari / OpenRouter / OpenAI / Anthropic / Google) or local laptop Ollama (<code>gemma4:e4b</code>)</summary>
+        <div class="byok-guide-body">
+          <p><strong>Cloud BYOK:</strong> Open <em>AI model settings</em> inside the assistant panel below and paste your Otari, OpenRouter, Google AI Studio, OpenAI, or Anthropic key. Your key stays in browser storage and is sent only to your selected provider.</p>
+          <p><strong>Local Laptop Ollama (Zero-Cloud, No GPU Needed):</strong> Run <code>ollama pull gemma4:e4b</code> and <code>OLLAMA_ORIGINS="*" ollama serve</code>, then set Provider URL to <code>http://localhost:11434/v1</code>, Model to <code>gemma4:e4b</code>, and API Key to <code>ollama</code>.</p>
+        </div>
+      </details>
+
+      <div id="assistant-sample-queries" class="sample-queries-bar" aria-label="Sample assistant prompts"></div>
+
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>CiteGuard Desk · Built for the Open Agentic Web Challenge (Apache-2.0)</span>
+      <span id="site-metadata-line">Data sources: OpenAlex API &amp; Crossref API · Linked peer: VenueLedger</span>
+    </div>
+  </footer>
+</body>
+</html>

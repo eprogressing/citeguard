@@ -1,0 +1,85 @@
+{
+  "brand": "VenueLedger Assistant",
+  "networks": [
+    {
+      "name": "venueledger_desk",
+      "front_man": "venueledger_assistant",
+      "hocon": "./venueledger_desk.network.json",
+      "description": "Verify scholarly journal Open Access status, DOAJ membership, APC fees and impact metrics, compare target journals, seal and verify SHA-256 venue dossiers, and ask CiteGuard Desk about paper retractions.",
+      "tags": [
+        "agentified-website",
+        "open-science",
+        "journal-transparency"
+      ],
+      "sample_queries": [
+        "Check ISSN 1932-6203 for Open Access status, DOAJ listing and APC fee.",
+        "Add PLOS ONE and Nature Communications to my venue comparison watchlist.",
+        "Seal a SHA-256 venue dossier for my current watchlist labeled Open Science Submission Targets.",
+        "Ask CiteGuard Desk whether DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
+        "Can you submit my manuscript to Nature or negotiate an APC waiver for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "venueledger_desk",
+    "front_man": "venueledger_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1e3a8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "venueledger_desk",
+        "front_man": "venueledger_assistant",
+        "aliases": [
+          "venueledger_desk",
+          "venueledger_assistant"
+        ],
+        "url": "venueledger_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_ledger_state",
+      "lookup_venue",
+      "add_venue_watchlist",
+      "remove_venue_watchlist",
+      "export_venue_dossier",
+      "verify_venue_dossier"
+    ]
+  }
+}

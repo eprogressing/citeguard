@@ -1,0 +1,32 @@
+{
+  "name": "citeguard-badge",
+  "version": "1.0.0",
+  "description": "Zero-dependency Web Components (<citeguard-badge>, <venueledger-badge>), cryptographic provenance verifier, and CLI for the Open Agentic Web.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./citeguard-badge.js",
+  "exports": {
+    ".": "./citeguard-badge.js",
+    "./venueledger-badge": "./venueledger-badge.js",
+    "./verifier": "./citeguard-verifier.js"
+  },
+  "bin": {
+    "citeguard-verify": "./bin/citeguard-verify.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "keywords": [
+    "open-agentic-web",
+    "web-components",
+    "citation-integrity",
+    "retraction-check",
+    "open-access",
+    "doaj",
+    "web-crypto",
+    "ecdsa"
+  ]
+}

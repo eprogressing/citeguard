@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "venueledger_desk",
+      "front_man": "venueledger_assistant",
+      "aliases": [
+        "venueledger_desk",
+        "venueledger_assistant"
+      ],
+      "url": "venueledger_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
