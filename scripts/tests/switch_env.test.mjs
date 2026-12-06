@@ -43,14 +43,18 @@ async function runSwitch(workspaceDir, args, envExtra = {}) {
 }
 
 describe("scripts/switch_env.mjs", () => {
-  it("passes local --check on clean isolated workspace copy without mutating files", async (t) => {
+  it("passes --check for the current repo mode on clean isolated workspace copy without mutating files", async (t) => {
     const tmp = createIsolatedWorkspace();
     t.after(() => rmSync(tmp, { recursive: true, force: true }));
 
+    const manifest = JSON.parse(readFileSync(path.join(tmp, "citeguard-desk/agent-manifest.json"), "utf8"));
+    const isProd = String(manifest.allowed_peers?.[0] || "").startsWith("https://");
+    const activeMode = isProd ? "production" : "local";
+
     const beforeHtml = readFileSync(path.join(tmp, "citeguard-desk/index.html"), "utf8");
-    const res = await runSwitch(tmp, ["local", "--check", "--ref", REF_DIR]);
+    const res = await runSwitch(tmp, [activeMode, "--check", "--ref", REF_DIR]);
     assert.equal(res.code, 0, `${res.stdout}\n${res.stderr}`);
-    assert.match(res.stdout, /Check passed \(local\)/);
+    assert.match(res.stdout, new RegExp(`Check passed \\(${activeMode}\\)`));
     const afterHtml = readFileSync(path.join(tmp, "citeguard-desk/index.html"), "utf8");
     assert.equal(afterHtml, beforeHtml);
   });

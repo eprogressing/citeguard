@@ -23,14 +23,14 @@ const DEFAULT_URLS = {
     venue: "http://localhost:8081",
   },
   production: {
-    desk: "https://eprogressing.github.io/citeguard",
-    venue: "https://venueledger.pages.dev",
+    desk: "https://citeguard-desk.netlify.app",
+    venue: "https://venueledger-desk.netlify.app",
   },
 };
 
 const BASELINE_SNIPPET_URLS = {
-  desk: "https://eprogressing.github.io/citeguard/citeguard-badge.js",
-  venue: "https://venueledger.pages.dev/venueledger-badge.js",
+  desk: "https://citeguard-desk.netlify.app/citeguard-badge.js",
+  venue: "https://venueledger-desk.netlify.app/venueledger-badge.js",
 };
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
