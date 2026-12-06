@@ -24,7 +24,7 @@
     },
 
     "link_labels": {
-        "http://localhost:8081/venueledger_desk": "VenueLedger"
+        "https://venueledger-desk.netlify.app/venueledger_desk": "VenueLedger"
     },
 
     "commondefs": {
@@ -102,7 +102,7 @@ How to work:
             "tools": [
                 "retraction_auditor",
                 "privacy_receipt_specialist",
-                "http://localhost:8081/venueledger_desk"
+                "https://venueledger-desk.netlify.app/venueledger_desk"
             ]
         },
         {

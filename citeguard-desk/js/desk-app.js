@@ -493,7 +493,7 @@ class CiteGuardPage {
       const themeAttr = this.badgeTheme === "dark" ? ' theme="dark"' : "";
       const target = snippet.querySelector?.("code") || snippet;
       target.textContent =
-        `<script type="module" src="http://127.0.0.1:8080/citeguard-badge.js"></script>\n` +
+        `<script type="module" src="https://citeguard-desk.netlify.app/citeguard-badge.js"></script>\n` +
         `<citeguard-badge doi="10.1016/S0140-6736(97)11096-0" mode="detailed"${themeAttr} mailto="citeguard@worldwideagenticweb.org"></citeguard-badge>`;
     }
   }

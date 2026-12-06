@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8080/citeguard_desk": "CiteGuard Desk"
+    "https://citeguard-desk.netlify.app/citeguard_desk": "CiteGuard Desk"
   },
   "commondefs": {
     "replacement_strings": {
@@ -54,7 +54,7 @@
       "tools": [
         "oa_compliance_analyst",
         "dossier_verifier",
-        "http://127.0.0.1:8080/citeguard_desk"
+        "https://citeguard-desk.netlify.app/citeguard_desk"
       ]
     },
     {

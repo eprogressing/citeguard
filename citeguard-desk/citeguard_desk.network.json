@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/venueledger_desk": "VenueLedger"
+    "https://venueledger-desk.netlify.app/venueledger_desk": "VenueLedger"
   },
   "commondefs": {
     "replacement_strings": {
@@ -54,7 +54,7 @@
       "tools": [
         "retraction_auditor",
         "privacy_receipt_specialist",
-        "http://localhost:8081/venueledger_desk"
+        "https://venueledger-desk.netlify.app/venueledger_desk"
       ]
     },
     {
